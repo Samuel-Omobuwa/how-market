@@ -1,294 +1,285 @@
-"use client";
-
-import { useState, useEffect } from "react";
+import Link from "next/link";
 import Navbar from "../components/Navbar";
-import PredictorControls from "../components/PredictorControls";
-import ResultCard from "../components/ResultCard";
-import PriceChart from "../components/PriceChart";
-import EvaluationPanel from "../components/EvaluationPanel";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-
-interface ChartPoint {
-  date: string;
-  price: number;
-  type: "historical" | "forecast";
-}
-
-interface PredictionData {
-  commodity: string;
-  location: string;
-  latest_price: number;
-  predicted_price: number;
-  percentage_change: number;
-  chart_data: ChartPoint[];
-}
+const commodities = [
+  ["🌾", "Rice", "from-primary-light/30 to-primary-green/10"],
+  ["🫘", "Beans", "from-amber-100/70 to-primary-light/20"],
+  ["🌽", "Garri", "from-orange-100/70 to-primary-light/20"],
+  ["🥔", "Yam", "from-stone-100 to-primary-light/20"],
+  ["🌽", "Maize", "from-yellow-100/70 to-primary-light/20"],
+];
 
 export default function Home() {
-  const [commodities, setCommodities] = useState<string[]>([]);
-  const [locations, setLocations] = useState<string[]>([]);
-  const [selectedCommodity, setSelectedCommodity] = useState("Rice");
-  const [selectedLocation, setSelectedLocation] = useState("Lagos");
-  const [selectedPeriod, setSelectedPeriod] = useState(3);
-
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [prediction, setPrediction] = useState<PredictionData | null>(null);
-
-  // Fetch commodities and locations on mount
-  useEffect(() => {
-    async function loadInitialData() {
-      try {
-        setError(null);
-        const [commRes, locRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/commodities`),
-          fetch(`${API_BASE_URL}/locations`),
-        ]);
-
-        if (!commRes.ok || !locRes.ok) {
-          throw new Error("Failed to fetch startup data from the API");
-        }
-
-        const commData = await commRes.json();
-        const locData = await locRes.json();
-
-        setCommodities(commData);
-        setLocations(locData);
-
-        if (commData.length > 0) setSelectedCommodity(commData[0]);
-        if (locData.length > 0) setSelectedLocation(locData[0]);
-      } catch (err: any) {
-        console.error("API error:", err);
-        setError(
-          "Unable to connect to the backend server. Using local backup options.",
-        );
-        // Fallbacks for offline demo safety
-        setCommodities(["Rice", "Beans", "Garri", "Yam", "Maize"]);
-        setLocations(["Lagos", "Kano", "Abuja", "Ibadan", "Port Harcourt"]);
-      }
-    }
-    loadInitialData();
-  }, []);
-
-  const handlePredict = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch(`${API_BASE_URL}/predict`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          commodity: selectedCommodity,
-          location: selectedLocation,
-          forecast_period: selectedPeriod,
-        }),
-      });
-
-      if (!response.ok) {
-        const errDetails = await response.json();
-        throw new Error(errDetails.detail || "Prediction request failed");
-      }
-
-      const data = await response.json();
-      setPrediction(data);
-    } catch (err: any) {
-      console.error(err);
-      setError(
-        err.message ||
-          "Failed to contact forecasting model backend. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300">
+    <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-300">
       <Navbar />
-
-      <main className="flex-1 mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        {/* Hero Section */}
-        <section className="mx-auto max-w-3xl px-2 py-6 text-center sm:py-10 md:py-12">
-          <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-primary-green/10 px-3 py-1 text-xs font-bold text-primary-green">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary-green animate-pulse"></span>
-            Live MVP Forecasting
+      <main className="flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8 xl:px-10">
+        <section className="hero-glow relative mx-auto max-w-5xl overflow-hidden rounded-4xl px-4 py-14 text-center sm:px-8 sm:py-20">
+          <div className="floating-soft pointer-events-none absolute -right-8 top-8 h-28 w-28 rounded-full bg-primary-light/20 blur-3xl" />
+          <div className="floating-soft pointer-events-none absolute -left-10 bottom-0 h-32 w-32 rounded-full bg-primary-green/10 blur-3xl [animation-delay:1.5s]" />
+          <span className="relative inline-flex items-center gap-2 rounded-full border border-primary-green/15 bg-primary-green/10 px-3 py-1 text-xs font-bold text-primary-green">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-green" />{" "}
+            Nigerian food-price intelligence
           </span>
-          <h1 className="text-3xl font-extrabold tracking-tight text-text-main sm:text-4xl md:text-5xl lg:text-[3.25rem]">
+          <h1 className="hero-title relative mt-5 text-[clamp(2.5rem,6vw,5.25rem)] font-extrabold tracking-tight text-text-main">
             Know the price.
             <br />
-            <span className="text-primary-green">See what's coming.</span>
+            <span className="text-primary-green">See what&apos;s coming.</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-text-muted sm:text-base">
-            Input a Nigerian food commodity and city location to forecast price
-            trends up to 12 months in advance using our validation-optimized
-            models.
+          <p className="relative mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-text-muted sm:text-base">
+            How Market? helps you explore Nigerian food-price movement and model
+            estimates in one clear, focused workspace.
           </p>
+          <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary-green px-6 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(46,125,50,0.2)] transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
+            >
+              Open dashboard{" "}
+              <span className="ml-2" aria-hidden="true">
+                →
+              </span>
+            </Link>
+            <a
+              href="#how-it-works"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border-color bg-card-bg/70 px-6 py-3 text-sm font-bold text-text-main transition-all hover:-translate-y-0.5 hover:border-primary-green/40"
+            >
+              How it works
+            </a>
+          </div>
         </section>
 
-        {/* Global Error Banner */}
-        {error && (
-          <div className="mx-auto mb-6 flex max-w-4xl items-start gap-2.5 rounded-xl border border-alert-red/20 bg-alert-red/10 p-3.5 text-sm text-alert-red sm:p-4">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className="h-5 w-5 shrink-0 mt-0.5"
-            >
-              <path
-                fillRule="evenodd"
-                d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <div>
-              <span className="font-bold">System Notice:</span> {error}
-            </div>
-          </div>
-        )}
-
-        {/* Main Dashboard Layout */}
-        <div
-          id="predictor"
-          className="mx-auto grid max-w-6xl items-start gap-5 sm:gap-6 lg:grid-cols-[minmax(230px,0.8fr)_minmax(0,2fr)]"
-        >
-          {/* Controls Column */}
-          <div className="lg:col-span-1 space-y-6">
-            <PredictorControls
-              commodities={commodities}
-              locations={locations}
-              selectedCommodity={selectedCommodity}
-              selectedLocation={selectedLocation}
-              selectedPeriod={selectedPeriod}
-              loading={loading}
-              setCommodity={setSelectedCommodity}
-              setLocation={setSelectedLocation}
-              setPeriod={setSelectedPeriod}
-              onPredict={handlePredict}
-            />
-
-            {/* Advisory Info card for Mobile */}
-            <div className="rounded-2xl border border-border-color bg-card-bg p-4 transition-colors duration-300 sm:p-5">
-              <h3 className="text-xs font-bold text-text-main uppercase tracking-wider mb-2">
-                Supported Locations
-              </h3>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Currently optimized for major market hubs including: Lagos (Mile
-                12), Kano (Dawanau), Abuja (Wuse), Ibadan (Bodija), and Port
-                Harcourt (Oil Mill).
-              </p>
-            </div>
-          </div>
-
-          {/* Results/Chart Column */}
-          <div className="space-y-5 sm:space-y-6">
-            {/* Active Output Card */}
-            <ResultCard
-              commodity={prediction?.commodity || selectedCommodity}
-              location={prediction?.location || selectedLocation}
-              latestPrice={prediction?.latest_price ?? null}
-              predictedPrice={prediction?.predicted_price ?? null}
-              percentageChange={prediction?.percentage_change ?? null}
-              forecastPeriod={selectedPeriod}
-            />
-
-            {/* Price Chart */}
-            {prediction && (
-              <PriceChart
-                data={prediction.chart_data}
-                commodity={prediction.commodity}
-                location={prediction.location}
-              />
-            )}
-          </div>
-        </div>
-
-        {/* Evaluation and Explainability Section */}
-        <section className="mx-auto mt-10 grid max-w-6xl gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2">
-          {/* Performance Panel */}
-          <EvaluationPanel />
-
-          {/* How It Works & Disclaimer */}
-          <div id="how-it-works" className="space-y-6">
-            {/* Method Explainer */}
-            <div className="w-full rounded-2xl border border-border-color bg-card-bg p-4 transition-colors duration-300 sm:p-6">
-              <h2 className="text-lg font-bold text-text-main mb-3 flex items-center gap-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.8}
-                  stroke="currentColor"
-                  className="h-5 w-5 text-primary-green"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"
-                  />
-                </svg>
-                How It Works
-              </h2>
-              <div className="space-y-3 text-xs text-text-muted leading-relaxed">
-                <p>
-                  1. **Data Ingestion**: Historical monthly retail food prices
-                  are collected from public indices representing various
-                  Nigerian state capital markets.
-                </p>
-                <p>
-                  2. **Feature Preprocessing**: Temporal variables are
-                  generated, including calendar lags (1-month, 3-month,
-                  12-month) and rolling averages to capture inflation trends.
-                </p>
-                <p>
-                  3. **Model Inference**: Selected Ridge Regression and XGBoost
-                  ensembles process features to generate a multi-step forecast
-                  path for the selected forecast horizon.
-                </p>
+        <section className="mx-auto mt-8 grid w-full max-w-350 gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-10">
+          <div className="rounded-3xl border border-border-color bg-card-bg p-6 shadow-[0_18px_50px_rgba(26,37,44,0.07)] sm:p-8">
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary-green">
+              Market intelligence, simplified
+            </span>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-text-main sm:text-3xl">
+              A clearer view of what food prices may do next.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-text-muted">
+              Start from the public landing page, then open the forecasting
+              dashboard when you are ready to explore a commodity and location.
+            </p>
+            <div className="mt-6 grid grid-cols-2 gap-3 text-xs text-text-muted">
+              <div className="rounded-xl border border-border-color bg-background/70 p-3">
+                <span className="mb-2 block h-2 w-8 rounded-full bg-primary-green" />
+                Historical movement
+              </div>
+              <div className="rounded-xl border border-border-color bg-background/70 p-3">
+                <span className="mb-2 block h-2 w-8 rounded-full border-t-2 border-dashed border-primary-hover" />
+                Forecast direction
               </div>
             </div>
-
-            {/* Disclaimer and Limitations */}
-            <div className="w-full rounded-2xl border border-border-color bg-card-bg p-4 transition-colors duration-300 sm:p-6">
-              <h2 className="text-xs font-bold text-alert-red uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  className="h-4 w-4"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                Disclaimer & Limitations
-              </h2>
-              <p className="text-[11px] text-text-muted leading-relaxed">
-                Forecasts are calculated model estimates based on historical
-                price data. Real food commodity prices are subject to highly
-                dynamic variables including transportation fuel costs,
-                agricultural seasonal shifts, policy changes, and weather
-                events. Do not rely on forecasts as guarantees of future
-                pricing.
-              </p>
+          </div>
+          <div className="relative min-h-72 overflow-hidden rounded-3xl border border-border-color bg-linear-to-br from-background via-card-bg to-primary-light/10 p-5 shadow-[0_18px_50px_rgba(26,37,44,0.07)] sm:p-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                  How Market?
+                </p>
+                <p className="mt-1 text-sm font-semibold text-text-main">
+                  A focused forecasting workspace
+                </p>
+              </div>
+              <span className="rounded-full bg-primary-green/10 px-2.5 py-1 text-[10px] font-bold text-primary-green">
+                PREVIEW
+              </span>
+            </div>
+            <div className="relative mt-10 h-36 sm:h-44">
+              <div className="absolute inset-x-0 top-1/4 border-t border-dashed border-border-color" />
+              <div className="absolute inset-x-0 top-2/4 border-t border-dashed border-border-color" />
+              <div className="absolute inset-x-0 top-3/4 border-t border-dashed border-border-color" />
+              <div className="trend-line absolute inset-x-0 top-1/2 h-12 -translate-y-1/2 opacity-90" />
+              <div className="absolute bottom-0 left-1/2 top-0 border-r border-dashed border-primary-green/30" />
+              <span className="absolute bottom-0 left-1/2 translate-x-2 translate-y-5 text-[10px] font-semibold text-text-muted">
+                Forecast begins
+              </span>
+            </div>
+            <div className="mt-8 flex justify-between text-[10px] font-medium text-text-muted">
+              <span>Recent months</span>
+              <span>Future horizon</span>
             </div>
           </div>
         </section>
-      </main>
 
-      <footer className="mt-10 border-t border-border-color bg-card-bg py-6 transition-colors duration-300 sm:mt-12 sm:py-8">
-        <div className="mx-auto max-w-7xl px-3 text-center text-xs text-text-muted sm:px-6 lg:px-8">
-          <p>
-            © {new Date().getFullYear()} How Market? MVP. Developed for
-            educational and demonstration purposes.
-          </p>
-          <p className="mt-2">
-            Data sources: Simulated based on public Nigerian commodity market
-            rates.
-          </p>
+        <section id="about" className="mx-auto mt-12 w-full max-w-350 sm:mt-16">
+          <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8">
+            <div className="rounded-3xl border border-border-color bg-card-bg p-6 shadow-[0_12px_30px_rgba(26,37,44,0.05)] sm:p-8">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary-green">
+                Why How Market?
+              </span>
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-text-main sm:text-3xl">
+                Built for the way Nigerian markets move.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-text-muted">
+                A focused experience for people who need a clearer view of
+                food-price movement without unnecessary complexity.
+              </p>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {[
+                  [
+                    "01",
+                    "Data-driven",
+                    "See historical movement before looking ahead.",
+                  ],
+                  [
+                    "02",
+                    "Nigeria-focused",
+                    "Explore supported commodities and locations.",
+                  ],
+                  [
+                    "03",
+                    "Forecast-oriented",
+                    "Compare current estimates with future direction.",
+                  ],
+                  [
+                    "04",
+                    "Easy to use",
+                    "Select, predict, and understand the result.",
+                  ],
+                ].map(([number, title, description]) => (
+                  <div
+                    key={number}
+                    className="rounded-2xl border border-border-color bg-background/70 p-3.5"
+                  >
+                    <span className="text-[10px] font-bold text-primary-green">
+                      {number}
+                    </span>
+                    <h3 className="mt-1 text-sm font-bold text-text-main">
+                      {title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-text-muted">
+                      {description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="min-w-0 rounded-3xl border border-border-color bg-card-bg p-6 shadow-[0_12px_30px_rgba(26,37,44,0.05)] sm:p-8">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary-green">
+                Commodity explorer
+              </span>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-text-main">
+                Supported market focus.
+              </h2>
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {commodities.map(([icon, name, tone]) => (
+                  <div
+                    key={name}
+                    className={`rounded-2xl border border-border-color bg-linear-to-br ${tone} p-4 transition-all hover:-translate-y-1 hover:shadow-md`}
+                  >
+                    <span className="text-2xl" aria-hidden="true">
+                      {icon}
+                    </span>
+                    <h3 className="mt-6 text-sm font-bold text-text-main">
+                      {name}
+                    </h3>
+                    <p className="mt-1 text-[11px] text-text-muted">
+                      Forecast-ready
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <Link
+                href="/dashboard"
+                className="mt-6 inline-flex text-sm font-bold text-primary-green hover:text-primary-hover"
+              >
+                Explore the dashboard →
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="how-it-works"
+          className="mx-auto mt-12 grid w-full max-w-350 gap-5 sm:mt-16 md:grid-cols-3"
+        >
+          {[
+            [
+              "01",
+              "Choose a market",
+              "Select a supported food commodity and Nigerian location.",
+            ],
+            [
+              "02",
+              "Request a forecast",
+              "Set a forecast horizon and send the request from the dashboard.",
+            ],
+            [
+              "03",
+              "Read the direction",
+              "Compare historical movement with the model estimate.",
+            ],
+          ].map(([number, title, description]) => (
+            <div
+              key={number}
+              className="rounded-2xl border border-border-color bg-card-bg p-5"
+            >
+              <span className="text-xs font-bold text-primary-green">
+                {number}
+              </span>
+              <h2 className="mt-2 text-lg font-bold text-text-main">{title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                {description}
+              </p>
+            </div>
+          ))}
+        </section>
+      </main>
+      <footer className="mt-10 border-t border-border-color bg-card-bg py-8 sm:py-10">
+        <div className="mx-auto grid w-full max-w-370 gap-8 px-4 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8 xl:px-10">
+          <div>
+            <p className="text-lg font-extrabold tracking-tight text-text-main">
+              How Market<span className="text-primary-green">?</span>
+            </p>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-text-muted">
+              A focused workspace for exploring Nigerian food-price movement and
+              future direction.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-text-main">
+              Explore
+            </h2>
+            <div className="mt-3 flex flex-col items-start gap-2 text-sm text-text-muted">
+              <Link href="/dashboard" className="hover:text-primary-green">
+                Dashboard
+              </Link>
+              <a href="#how-it-works" className="hover:text-primary-green">
+                How It Works
+              </a>
+              <a href="#about" className="hover:text-primary-green">
+                About
+              </a>
+            </div>
+          </div>
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-text-main">
+              Preview access
+            </h2>
+            <div className="mt-3 flex flex-col items-start gap-2 text-sm text-text-muted">
+              <Link href="/login" className="hover:text-primary-green">
+                Login
+              </Link>
+              <Link href="/signup" className="hover:text-primary-green">
+                Sign Up
+              </Link>
+              <span className="pt-1 text-xs text-text-muted/75">
+                Authentication coming soon
+              </span>
+            </div>
+          </div>
+          <div className="border-t border-border-color pt-5 text-xs text-text-muted md:col-span-3">
+            <p>
+              © {new Date().getFullYear()} Developed for educational and
+              demonstration purposes.
+            </p>
+            <p className="mt-2">
+              Data sources: Simulated based on public Nigerian commodity market
+              rates.
+            </p>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 
 export default function Navbar() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -15,7 +16,7 @@ export default function Navbar() {
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
     setTheme(newTheme);
-    
+
     if (newTheme === "dark") {
       document.documentElement.classList.add("dark");
       document.documentElement.classList.remove("light");
@@ -28,13 +29,16 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border-color bg-card-bg/80 backdrop-blur-md transition-colors duration-300">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        
+    <header className="sticky top-0 z-40 w-full border-b border-border-color/70 bg-card-bg/80 shadow-[0_1px_0_rgba(46,125,50,0.04)] backdrop-blur-xl transition-colors duration-300">
+      <div className="mx-auto flex h-16 w-full max-w-370 items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Logo and Brand */}
-        <div className="flex items-center gap-3">
+        <Link
+          href="/"
+          aria-label="Return to How Market landing page"
+          className="flex items-center gap-3"
+        >
           {/* Custom SVG Logo */}
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-light text-primary-hover font-bold text-lg shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-light to-primary-green text-primary-hover font-bold text-lg shadow-[0_6px_16px_rgba(46,125,50,0.18)] transition-transform duration-300 hover:-rotate-3 hover:scale-105">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -58,28 +62,46 @@ export default function Navbar() {
               Nigerian Food Price Forecasts
             </p>
           </div>
-        </div>
+        </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden items-center gap-1 rounded-full border border-border-color/70 bg-background/60 p-1 md:flex">
           <a
-            href="#predictor"
-            className="text-sm font-medium text-text-muted hover:text-primary-green transition-colors"
+            href="/dashboard#predictor"
+            className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
           >
             Predictor
           </a>
           <a
-            href="#metrics"
-            className="text-sm font-medium text-text-muted hover:text-primary-green transition-colors"
+            href="/dashboard#metrics"
+            className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
           >
             Model Performance
           </a>
           <a
-            href="#how-it-works"
-            className="text-sm font-medium text-text-muted hover:text-primary-green transition-colors"
+            href="/dashboard#how-it-works"
+            className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
           >
             How It Works
           </a>
+          <a
+            href="/#about"
+            className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
+          >
+            About
+          </a>
+          <Link
+            href="/login"
+            className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
+          >
+            Login
+          </Link>
+          <Link
+            href="/signup"
+            className="rounded-full bg-primary-green px-3 py-2 text-sm font-bold text-white transition-all hover:bg-primary-hover"
+          >
+            Sign Up
+          </Link>
         </nav>
 
         {/* Actions (Theme & Menu Button) */}
@@ -87,7 +109,7 @@ export default function Navbar() {
           {/* Theme Toggle Button */}
           <button
             onClick={toggleTheme}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-color bg-background text-text-muted hover:bg-light-gray hover:text-text-main transition-all duration-200"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-color bg-background text-text-muted shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-light-gray hover:text-text-main"
             aria-label="Toggle theme"
           >
             {theme === "light" ? (
@@ -128,7 +150,7 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsDrawerOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-color bg-background text-text-muted hover:bg-light-gray hover:text-text-main md:hidden transition-all duration-200"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-color bg-background text-text-muted shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-light-gray hover:text-text-main md:hidden"
             aria-label="Open navigation menu"
           >
             <svg
@@ -189,28 +211,49 @@ export default function Navbar() {
 
         <nav className="mt-8 flex flex-col gap-4">
           <a
-            href="#predictor"
+            href="/dashboard#predictor"
             onClick={() => setIsDrawerOpen(false)}
             className="rounded-lg p-2 text-base font-medium text-text-muted hover:bg-light-gray hover:text-primary-green transition-all"
           >
             Predictor
           </a>
           <a
-            href="#metrics"
+            href="/dashboard#metrics"
             onClick={() => setIsDrawerOpen(false)}
             className="rounded-lg p-2 text-base font-medium text-text-muted hover:bg-light-gray hover:text-primary-green transition-all"
           >
             Model Performance
           </a>
           <a
-            href="#how-it-works"
+            href="/dashboard#how-it-works"
             onClick={() => setIsDrawerOpen(false)}
             className="rounded-lg p-2 text-base font-medium text-text-muted hover:bg-light-gray hover:text-primary-green transition-all"
           >
             How It Works
           </a>
+          <a
+            href="/#about"
+            onClick={() => setIsDrawerOpen(false)}
+            className="rounded-lg p-2 text-base font-medium text-text-muted transition-all hover:bg-light-gray hover:text-primary-green"
+          >
+            About
+          </a>
+          <Link
+            href="/login"
+            onClick={() => setIsDrawerOpen(false)}
+            className="rounded-lg p-2 text-base font-medium text-text-muted transition-all hover:bg-light-gray hover:text-primary-green"
+          >
+            Login
+          </Link>
+          <Link
+            href="/signup"
+            onClick={() => setIsDrawerOpen(false)}
+            className="rounded-lg bg-primary-green p-2 text-center text-base font-bold text-white transition-all hover:bg-primary-hover"
+          >
+            Sign Up
+          </Link>
         </nav>
-        
+
         <div className="absolute bottom-6 left-6 right-6 border-t border-border-color pt-4 text-center">
           <span className="text-xs text-text-muted">How Market? MVP v1.0</span>
         </div>

@@ -37,7 +37,7 @@ export default function PriceChart({
 
   if (!mounted || data.length === 0) {
     return (
-      <div className="w-full rounded-2xl bg-card-bg p-6 shadow-sm border border-border-color min-h-[350px] flex items-center justify-center transition-colors duration-300">
+      <div className="flex min-h-80 w-full items-center justify-center rounded-2xl border border-border-color bg-card-bg p-6 shadow-[0_12px_30px_rgba(26,37,44,0.04)] transition-colors duration-300 sm:min-h-87.5">
         <div className="text-center">
           <div className="animate-pulse space-y-4">
             <div className="h-4 bg-light-gray rounded w-32 mx-auto"></div>
@@ -75,9 +75,9 @@ export default function PriceChart({
   };
 
   return (
-    <div className="w-full rounded-2xl border border-border-color bg-card-bg p-4 shadow-sm transition-colors duration-300 sm:p-6">
+    <div className="w-full rounded-2xl border border-border-color bg-card-bg p-4 shadow-[0_12px_30px_rgba(26,37,44,0.05)] transition-all duration-300 hover:border-primary-green/20 sm:p-6">
       <div className="mb-4">
-        <h2 className="text-lg font-bold text-text-main flex items-center gap-2">
+        <h2 className="flex items-center gap-2 text-lg font-bold text-text-main">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -94,13 +94,13 @@ export default function PriceChart({
           </svg>
           Price Trend & Projections
         </h2>
-        <p className="text-xs text-text-muted">
+        <p className="mt-1 text-xs leading-relaxed text-text-muted">
           Showing 12-month historical prices and model forecasts for {commodity}{" "}
           in {location}
         </p>
       </div>
 
-      <div className="mt-5 h-[260px] w-full sm:mt-6 sm:h-[300px]">
+      <div className="mt-5 h-65 w-full sm:mt-6 sm:h-75">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={processedData}

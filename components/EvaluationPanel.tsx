@@ -58,7 +58,7 @@ export default function EvaluationPanel() {
         model performs on temporal testing data.
       </p>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((m, idx) => (
           <div
             key={idx}
@@ -67,7 +67,7 @@ export default function EvaluationPanel() {
             <span className="text-[10px] font-semibold text-text-muted uppercase tracking-wider block mb-1">
               {m.name}
             </span>
-            <div className="text-base font-extrabold text-text-main sm:text-lg mb-1">
+            <div className="wrap-break-word text-base font-extrabold text-text-main sm:text-lg mb-1">
               {m.value}
             </div>
             {m.desc && (
