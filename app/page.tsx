@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Navbar from "../components/Navbar";
+import { Suspense } from "react";
+import LandingVideo from "../components/LandingVideo";
 
 const commodities = [
   ["🌾", "Rice", "from-primary-light/30 to-primary-green/10"],
@@ -30,6 +32,12 @@ export default function Home() {
             How Market? helps you explore Nigerian food-price movement and model
             estimates in one clear, focused workspace.
           </p>
+          <div>
+            {/* Client component handles unmute/play user gesture */}
+            <Suspense>
+              <LandingVideo src="/landing.mp4" poster="/landing-poster.svg" />
+            </Suspense>
+          </div>
           <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/dashboard"
