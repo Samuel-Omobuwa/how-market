@@ -6,7 +6,7 @@ import LandingVideo from "../components/LandingVideo";
 const commodities = [
   ["🌾", "Rice", "from-primary-light/30 to-primary-green/10"],
   ["🫘", "Beans", "from-amber-100/70 to-primary-light/20"],
-  ["🌽", "Garri", "from-orange-100/70 to-primary-light/20"],
+  ["🌶️", "Pepper", "from-orange-100/70 to-primary-light/20"],
   ["🥔", "Yam", "from-stone-100 to-primary-light/20"],
   ["🌽", "Maize", "from-yellow-100/70 to-primary-light/20"],
 ];
@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-300">
       <Navbar />
-      <main className="flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8 xl:px-10">
+      <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
         <section className="hero-glow relative mx-auto max-w-5xl overflow-hidden rounded-4xl px-4 py-14 text-center sm:px-8 sm:py-20">
           <div className="floating-soft pointer-events-none absolute -right-8 top-8 h-28 w-28 rounded-full bg-primary-light/20 blur-3xl" />
           <div className="floating-soft pointer-events-none absolute -left-10 bottom-0 h-32 w-32 rounded-full bg-primary-green/10 blur-3xl [animation-delay:1.5s]" />

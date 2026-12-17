@@ -33,22 +33,12 @@ export default function LandingVideo({ src, poster }: Props) {
       setMuted(false);
       await v.play();
       setPlaying(true);
-    } catch (e) {
+    } catch {
       // ignore play errors
     }
   };
 
-  const handleTogglePlay = async () => {
-    const v = ref.current;
-    if (!v) return;
-    if (v.paused) {
-      try {
-        await v.play();
-      } catch (e) {}
-    } else {
-      v.pause();
-    }
-  };
+  // Removed unused `handleTogglePlay` to satisfy lint rules
 
   return (
     <div className="landing-video-frame relative mx-auto mt-6 max-w-3xl">

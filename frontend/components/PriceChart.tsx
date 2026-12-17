@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+// No React hooks needed
 import {
   ResponsiveContainer,
   LineChart,
@@ -29,11 +29,8 @@ export default function PriceChart({
   commodity,
   location,
 }: PriceChartProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Avoid setState inside an effect by deriving mounted from `window` presence.
+  const mounted = typeof window !== "undefined";
 
   if (!mounted || data.length === 0) {
     return (
@@ -125,7 +122,7 @@ export default function PriceChart({
               domain={["auto", "auto"]}
             />
             <Tooltip
-              formatter={(value: any) => [formatNaira(Number(value)), ""]}
+              formatter={(value) => [formatNaira(Number(value ?? 0)), ""]}
               contentStyle={{
                 backgroundColor: "var(--card-bg)",
                 borderColor: "var(--border-color)",

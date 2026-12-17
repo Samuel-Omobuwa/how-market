@@ -1,17 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
 export default function Navbar() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light",
+  );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-
-  // Initialize theme based on localStorage or document class
-  useEffect(() => {
-    const isDark = document.documentElement.classList.contains("dark");
-    setTheme(isDark ? "dark" : "light");
-  }, []);
 
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
@@ -66,30 +65,30 @@ export default function Navbar() {
 
         {/* Desktop Navigation */}
         <nav className="hidden items-center gap-1 rounded-full border border-border-color/70 bg-background/60 p-1 md:flex">
-          <a
+          <Link
             href="/dashboard#predictor"
             className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
           >
             Predictor
-          </a>
-          <a
+          </Link>
+          <Link
             href="/dashboard#metrics"
             className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
           >
             Model Performance
-          </a>
-          <a
+          </Link>
+          <Link
             href="/dashboard#how-it-works"
             className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
           >
             How It Works
-          </a>
-          <a
+          </Link>
+          <Link
             href="/#about"
             className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
           >
             About
-          </a>
+          </Link>
           <Link
             href="/login"
             className="rounded-full px-3 py-2 text-sm font-medium text-text-muted transition-all hover:bg-card-bg hover:text-primary-green"
@@ -210,34 +209,34 @@ export default function Navbar() {
         </div>
 
         <nav className="mt-8 flex flex-col gap-4">
-          <a
+          <Link
             href="/dashboard#predictor"
             onClick={() => setIsDrawerOpen(false)}
             className="rounded-lg p-2 text-base font-medium text-text-muted hover:bg-light-gray hover:text-primary-green transition-all"
           >
             Predictor
-          </a>
-          <a
+          </Link>
+          <Link
             href="/dashboard#metrics"
             onClick={() => setIsDrawerOpen(false)}
             className="rounded-lg p-2 text-base font-medium text-text-muted hover:bg-light-gray hover:text-primary-green transition-all"
           >
             Model Performance
-          </a>
-          <a
+          </Link>
+          <Link
             href="/dashboard#how-it-works"
             onClick={() => setIsDrawerOpen(false)}
             className="rounded-lg p-2 text-base font-medium text-text-muted hover:bg-light-gray hover:text-primary-green transition-all"
           >
             How It Works
-          </a>
-          <a
+          </Link>
+          <Link
             href="/#about"
             onClick={() => setIsDrawerOpen(false)}
             className="rounded-lg p-2 text-base font-medium text-text-muted transition-all hover:bg-light-gray hover:text-primary-green"
           >
             About
-          </a>
+          </Link>
           <Link
             href="/login"
             onClick={() => setIsDrawerOpen(false)}
